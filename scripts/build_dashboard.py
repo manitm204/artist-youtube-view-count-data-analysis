@@ -16,7 +16,7 @@ TEMPLATE = ROOT / "dashboard" / "template.html"
 OUTPUT = ROOT / "dashboard" / "index.html"
 
 # Only needed when title case gets a name wrong, such as {"sza": "SZA"}.
-DISPLAY_NAMES = {}
+DISPLAY_NAMES = {"tate_mcrae": "Tate McRae"}
 
 # Cells that mean "no data for this day", such as a blip in the source. They
 # become null on the page, which leaves the day out instead of guessing it.
