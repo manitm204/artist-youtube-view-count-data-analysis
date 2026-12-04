@@ -65,6 +65,7 @@
   .intro { display: grid; gap: 4px; }
   h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
   .sub { margin: 0; max-width: 75ch; color: var(--ink-2); }
+  .latest { margin: 0; font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
   .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
   .tile { display: grid; gap: 2px; align-content: start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
@@ -141,6 +142,7 @@
     <div class="intro">
       <h1 id="headline"></h1>
       <p class="sub" id="takeaway"></p>
+      <p class="latest" id="latest"></p>
     </div>
 
     <p class="empty" id="empty" hidden>Turn on at least one week above to see the analysis.</p>
@@ -312,6 +314,7 @@
   const toIso = (date) => date.toISOString().slice(0, 10);
   const addDays = (day, count) => toIso(new Date(toDate(day).getTime() + count * DAY_MS));
   const shortDate = (day) => toDate(day).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
+  const longDate = (day) => toDate(day).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'});
   const millions = (value) => `${(value / 1e6).toFixed(2)}M`;
   const whole = (value) => Math.round(value).toLocaleString('en-US');
   const percent = (value, digits = 1) => `${(value * 100).toFixed(digits)}%`;
@@ -914,6 +917,11 @@
       : `${artist.name} has no full Monday to Sunday week yet (${reported} of ${artist.days.length} days reported), so there's nothing to analyze. It will appear here and in the comparison once a full week is in.`;
     const first = artist.days[0].date;
     const last = artist.days[artist.days.length - 1].date;
+    const newestDay = artist.days[artist.days.length - 1];
+    const newestReported = [...artist.days].reverse().find(({views}) => views !== null);
+    $('latest').textContent = newestDay.views !== null
+      ? `Newest data: ${longDate(newestDay.date)}, ${whole(newestDay.views)} views.`
+      : `Newest day, ${longDate(newestDay.date)}, has no data.${newestReported ? ` Latest reported: ${longDate(newestReported.date)}, ${whole(newestReported.views)} views.` : ''}`;
     const gapped = info.gapWeeks.map((week) => `${shortDate(week.start)} (no data for ${dayList(week.missing)})`).join(', ');
     const edges = info.edgeWeeks.map((week) => `${shortDate(week.start)} (${week.count} of 7 days)`).join(', ');
     $('foot').textContent = `${artist.name} data runs ${shortDate(first)} to ${shortDate(last)}. Weekly statistics use full Monday to Sunday weeks only.${gapped ? ` Left out because of missing data: ${gapped}.` : ''}${edges ? ` Left out because the data starts or ends mid-week: ${edges}.` : ''} These are YouTube Charts Global figures pasted from ChatGPT and not independently verified. A few weeks is a small sample, and a new release can break the pattern.`;
